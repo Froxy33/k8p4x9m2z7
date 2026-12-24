@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#07111c" />
+  <title>Świąteczna Misja Nike — 25 etapów</title>
+  <style>
+    :root {
+      --bg: #07111c;
+      --card: rgba(16, 31, 49, 0.9);
+      --card-done: rgba(20, 52, 45, 0.94);
+      --gold: #e5c158;
+      --gold-soft: rgba(229, 193, 88, 0.35);
+      --cream: #f7f4ec;
+      --muted: #b0c2d4;
+      --red: #d1433b;
+      --green: #38b778;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #1d3957, var(--bg) 70%);
+      color: var(--cream);
+      min-height: 100dvh;
+      padding: max(12px, env(safe-area-inset-top)) 12px calc(116px + env(safe-area-inset-bottom));
+      overflow-x: hidden;
+    }
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      border: 1.5px solid var(--gold);
+      border-radius: 20px;
+      padding: 16px 16px 18px;
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.45);
+      margin-bottom: 12px;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .pill-tag {
+      font-size: 0.75rem;
+      color: var(--gold);
+      border: 1px solid var(--gold-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(7, 17, 28, 0.55);
+    }
+    h1 {
+      margin: 2px 0 4px;
+      color: var(--gold);
+      font-size: clamp(1.35rem, 5.5vw, 2.1rem);
+      letter-spacing: 0.01em;
+    }
+    p.sub { margin: 0; color: var(--muted); font-size: 0.9rem; }
+    .progress-box {
+      margin-top: 12px;
+      background: rgba(7, 17, 28, 0.85);
+      border-radius: 999px;
+      height: 12px;
+      overflow: hidden;
+      border: 1px solid var(--gold-soft);
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #c99b2e, var(--gold), #fff0a8);
+      transition: width 0.3s ease;
+    }
+    .progress-text {
+      margin-top: 6px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .code-strip {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (min-width: 680px) {
+      .code-strip { grid-template-columns: 1fr auto; }
+    }
+    .panel {
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--gold-soft);
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.3);
+    }
+    .panel-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .slots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .slot {
+      width: 26px;
+      height: 34px;
+      border-radius: 7px;
+      border: 1px dashed var(--gold-soft);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.98rem;
+      background: rgba(7, 17, 28, 0.75);
+      color: var(--gold);
+    }
+    .slot.filled {
+      border-style: solid;
+      border-color: var(--green);
+      background: var(--card-done);
+      color: #88f0bc;
+    }
+    .stage-card {
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid var(--gold);
+      border-radius: 20px;
+      padding: 18px 16px 20px;
+      margin-bottom: 12px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.4);
+    }
+    .badge {
+      display: inline-block;
+      background: var(--red);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .badge.pin {
+      background: var(--gold);
+      color: #07111c;
+    }
+    .question {
+      font-size: clamp(1.08rem, 4.4vw, 1.32rem);
+      font-weight: 600;
+      margin: 4px 0 16px;
+      line-height: 1.45;
+    }
+    .answer-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    input[type="text"] {
+      flex: 1;
+      max-width: 160px;
+      height: 54px;
+      font-size: 1.5rem;
+      text-align: center;
+      border-radius: 14px;
+      border: 1.5px solid var(--gold);
+      background: rgba(7, 17, 28, 0.9);
+      color: var(--cream);
+      font-weight: 800;
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .controls .primary-wide {
+      grid-column: 1 / -1;
+      height: 50px;
+    }
+    button {
+      padding: 11px 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      background: linear-gradient(180deg, #f0cf6b, #c89b2b);
+      color: #07111c;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    button.secondary {
+      background: rgba(7, 17, 28, 0.72);
+      color: var(--cream);
+      border: 1px solid var(--gold-soft);
+    }
+    button.small {
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      border-radius: 999px;
+    }
+    .feedback {
+      margin-top: 10px;
+      min-height: 22px;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+    .ok { color: #88f0bc; }
+    .err { color: #ff948a; }
+    .hint { color: var(--gold); font-size: 0.9rem; margin-top: 4px; }
+    .nav-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+    .nav-btn {
+      flex: 0 0 42px;
+      height: 42px;
+      padding: 0;
+      font-size: 0.84rem;
+      border-radius: 10px;
+      background: rgba(7, 17, 28, 0.8);
+      color: var(--muted);
+      border: 1px solid var(--gold-soft);
+    }
+    .nav-btn.done {
+      background: var(--card-done);
+      color: #88f0bc;
+      border-color: var(--green);
+    }
+    .nav-btn.active {
+      outline: 2px solid var(--gold);
+      color: var(--cream);
+    }
+    .reward {
+      display: none;
+      text-align: center;
+      background: linear-gradient(135deg, rgba(20, 58, 49, 0.96), rgba(16, 31, 49, 0.96));
+      border: 2px solid #88f0bc;
+      border-radius: 20px;
+      padding: 22px 16px;
+      margin-top: 14px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+    .reward.show { display: block; }
+    .mono {
+      display: block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.05rem;
+      color: var(--gold);
+      word-break: break-all;
+      background: rgba(7, 17, 28, 0.7);
+      padding: 8px 10px;
+      border-radius: 10px;
+      margin: 6px 0 10px;
+    }
+    .sticky-footer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 5;
+      background: rgba(7, 17, 28, 0.92);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--gold-soft);
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+    .sticky-footer button {
+      flex: 1;
+      max-width: 220px;
+      height: 44px;
+      padding: 0 12px;
+      font-size: 0.92rem;
+    }
+    /* Congratulation overlay */
+    .grats-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(5, 12, 20, 0.78);
+      backdrop-filter: blur(6px);
+      padding: 20px;
+    }
+    .grats-overlay.show { display: flex; }
+    .grats-box {
+      text-align: center;
+      background: linear-gradient(145deg, #173a32, #0f2236);
+      border: 2px solid var(--gold);
+      border-radius: 24px;
+      padding: 32px 26px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
+      animation: popIn 0.35s ease;
+    }
+    .grats-title {
+      font-size: clamp(2rem, 8vw, 3.2rem);
+      font-weight: 900;
+      color: var(--gold);
+      margin: 0 0 8px;
+      text-shadow: 0 0 24px rgba(229, 193, 88, 0.45);
+    }
+    .grats-sub {
+      color: var(--cream);
+      font-size: 1rem;
+      margin: 0;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.75); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snowCanvas"></canvas>
+
+  <div class="grats-overlay" id="gratsOverlay" aria-hidden="true">
+    <div class="grats-box">
+      <div class="grats-title">🎉 GRATULACJE! 🎉</div>
+      <p class="grats-sub">Wszystkie 25 cyfr odblokowane — zaraz zobaczysz swój kod.</p>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <header>
+      <div class="top-bar">
+        <span class="pill-tag">Mobile Ready</span>
+        <button class="secondary small" id="soundToggle">🔊 Dźwięki: WŁ</button>
+      </div>
+      <h1>🎄 Świąteczna Misja Nike</h1>
+      <p class="sub">25 etapów — wpisz każdą cyfrę ręcznie.</p>
+      <div class="progress-box"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="progress-text" id="progressText">Rozwiązano: 0 / 25</div>
+    </header>
+
+    <div class="code-strip">
+      <div class="panel">
+        <div class="panel-label">Numer seryjny (19 cyfr)</div>
+        <div class="slots" id="serialSlots"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-label">PIN (6 cyfr)</div>
+        <div class="slots" id="pinSlots"></div>
+      </div>
+    </div>
+
+    <div class="stage-card">
+      <div class="badge" id="stageBadge">ETAP 1 / 25</div>
+      <div class="question" id="questionText"></div>
+
+      <div class="answer-row">
+        <input type="text" id="answerInput" inputmode="numeric" maxlength="1" placeholder="0–9" autocomplete="off" />
+        <button class="secondary" id="clearBtn" style="height:54px;">Wyczyść</button>
+      </div>
+
+      <div class="controls">
+        <button class="primary-wide" id="checkBtn">Sprawdź cyfrę</button>
+        <button class="secondary" id="hintBtn">💡 Podpowiedź</button>
+        <button class="secondary" id="resetBtn">↺ Reset postępu</button>
+      </div>
+      <div class="feedback" id="feedback"></div>
+      <div class="hint" id="hintBox"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-label">Etapy (przesuń w bok lub kliknij)</div>
+      <div class="nav-scroll" id="navGrid"></div>
+    </div>
+
+    <div class="reward" id="rewardBox">
+      <h2>🎁 Odblokowano kartę podarunkową Nike!</h2>
+      <div>Numer seryjny:<span class="mono" id="finalSerial"></span></div>
+      <div>PIN:<span class="mono" id="finalPin"></span></div>
+      <p class="sub">Wpisz oba kody na Nike.com → Płatność → „Czy masz kartę upominkową?”.</p>
+    </div>
+  </div>
+
+  <div class="sticky-footer">
+    <button class="secondary" id="prevBtn">← Poprzedni</button>
+    <button class="secondary" id="nextBtn">Następny →</button>
+  </div>
+
+  <script>
+    const STAGES = [{"label": "1", "group": "serial", "q": "W jakiej kolejności w alfabecie łacińskim stoi litera F (A=1, B=2...)?", "a": "6", "hint": "Policz od A do F."}, {"label": "2", "group": "serial", "q": "Ile sylab ma słowo „choinka”?", "a": "3", "hint": "Podziel na głoski/sylaby bez podpowiedzi."}, {"label": "3", "group": "serial", "q": "W grze w szachy jeden gracz ma na starcie 16 figur (z pionkami). Podziel to przez 2 i odejmij 2.", "a": "6", "hint": "16 ÷ 2 − 2."}, {"label": "4", "group": "serial", "q": "Ile muszkieterów towarzyszy d’Artagnanowi w powieści Dumasa?", "a": "3", "hint": "Słynna trójka."}, {"label": "5", "group": "serial", "q": "Ile głównych stron świata jest na kompasie?", "a": "4", "hint": "Tyle, co pór roku."}, {"label": "6", "group": "serial", "q": "Ile księżyców ma Mars?", "a": "2", "hint": "Fobos i Deimos."}, {"label": "7", "group": "serial", "q": "Ile jest dni w tygodniu?", "a": "7", "hint": "Od poniedziałku do niedzieli."}, {"label": "8", "group": "serial", "q": "Ile bitów tworzy jeden bajt?", "a": "8", "hint": "Osiem."}, {"label": "9", "group": "serial", "q": "Ile ścian ma zwykła kostka do gry?", "a": "6", "hint": "Sześcian."}, {"label": "10", "group": "serial", "q": "Ile słońc ma nasz Układ Słoneczny?", "a": "1", "hint": "Jedno."}, {"label": "11", "group": "serial", "q": "Ile stolic ma obecnie Polska?", "a": "1", "hint": "Warszawa."}, {"label": "12", "group": "serial", "q": "Ile jest medali na olimpijskim podium?", "a": "3", "hint": "Złoto, srebro, brąz."}, {"label": "13", "group": "serial", "q": "Ile nóg ma pająk?", "a": "8", "hint": "Osiem."}, {"label": "14", "group": "serial", "q": "Ile księżyców ma Ziemia?", "a": "1", "hint": "Jeden."}, {"label": "15", "group": "serial", "q": "Ile wynosi reszta z dzielenia 2026 przez 2?", "a": "0", "hint": "Liczba parzysta nie ma reszty."}, {"label": "16", "group": "serial", "q": "Ile palców ma jedna ludzka dłoń?", "a": "5", "hint": "Pięć."}, {"label": "17", "group": "serial", "q": "Ile jest kontynentów na Ziemi (w najpopularniejszym podziale szkolnym)?", "a": "7", "hint": "Więcej niż 5, mniej niż 9."}, {"label": "18", "group": "serial", "q": "Największa jednocyfrowa liczba całkowita to...", "a": "9", "hint": "Tuż przed 10."}, {"label": "19", "group": "serial", "q": "Ile jest zmysłów w klasycznym ujęciu?", "a": "5", "hint": "Pięć."}, {"label": "P1", "group": "pin", "q": "Ile to 2! × 3 (silnia z 2 razy 3)?", "a": "6", "hint": "2 × 1 × 3."}, {"label": "P2", "group": "pin", "q": "Ile księżyców ma Mars?", "a": "2", "hint": "Fobos i Deimos."}, {"label": "P3", "group": "pin", "q": "Ile wymiarów przestrzennych ma nasz świat?", "a": "3", "hint": "Długość, szerokość, wysokość."}, {"label": "P4", "group": "pin", "q": "Ile oczek ma kostka po przeciwnej stronie jedynki?", "a": "6", "hint": "Przeciwległe ściany dają 7."}, {"label": "P5", "group": "pin", "q": "Ile cudów świata starożytnego wymienia tradycyjna lista?", "a": "7", "hint": "Siedem."}, {"label": "P6", "group": "pin", "q": "Ile ramion ma ośmiornica?", "a": "8", "hint": "Osiem."}];
+    const STORAGE_KEY = "nike_xmas_puzzle_v4";
+    let solved = new Array(STAGES.length).fill(null);
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (Array.isArray(saved) && saved.length === STAGES.length) solved = saved;
+    } catch (_) {}
+
+    let current = 0;
+    let soundEnabled = true;
+    let audioCtx = null;
+    let gratsTriggered = false;
+
+    function saveProgress() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(solved)); } catch (_) {}
+    }
+
+    function playTone(type) {
+      if (!soundEnabled) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        if (type === "ok") {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.08);
+          osc.frequency.setValueAtTime(783.99, now + 0.16);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now); osc.stop(now + 0.36);
+        } else if (type === "err") {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.setValueAtTime(160, now + 0.12);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now); osc.stop(now + 0.26);
+        } else if (type === "fanfare") {
+          // Brass-like fanfare chord progression
+          const notes = [
+            { f: 523.25, t: 0.00, d: 0.16 },
+            { f: 659.25, t: 0.12, d: 0.16 },
+            { f: 783.99, t: 0.24, d: 0.18 },
+            { f: 1046.5, t: 0.40, d: 0.55 },
+            { f: 783.99, t: 0.52, d: 0.45 },
+            { f: 1046.5, t: 0.72, d: 0.70 }
+          ];
+          notes.forEach(n => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = "sawtooth";
+            o.frequency.setValueAtTime(n.f, now + n.t);
+            g.gain.setValueAtTime(0.09, now + n.t);
+            g.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(now + n.t); o.stop(now + n.t + n.d + 0.03);
+          });
+        }
+      } catch (_) {}
+    }
+
+    document.getElementById("soundToggle").onclick = () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById("soundToggle").textContent = soundEnabled ? "🔊 Dźwięki: WŁ" : "🔇 Dźwięki: WYŁ";
+    };
+
+    const serialSlots = document.getElementById("serialSlots");
+    const pinSlots = document.getElementById("pinSlots");
+    const navGrid = document.getElementById("navGrid");
+
+    function initSlots() {
+      STAGES.forEach((s, i) => {
+        const div = document.createElement("div");
+        div.className = "slot";
+        div.id = "slot-" + i;
+        div.textContent = "•";
+        if (s.group === "serial") serialSlots.appendChild(div);
+        else pinSlots.appendChild(div);
+
+        const btn = document.createElement("button");
+        btn.className = "nav-btn";
+        btn.id = "nav-" + i;
+        btn.textContent = s.label;
+        btn.onclick = () => { current = i; render(); };
+        navGrid.appendChild(btn);
+      });
+    }
+
+    function triggerCelebration() {
+      if (gratsTriggered) return;
+      gratsTriggered = true;
+      playTone("fanfare");
+      const overlay = document.getElementById("gratsOverlay");
+      overlay.classList.add("show");
+      setTimeout(() => {
+        overlay.classList.remove("show");
+        const reward = document.getElementById("rewardBox");
+        reward.scrollIntoView({ behavior: "smooth", block: "end" });
+      }, 1000);
+    }
+
+    function render() {
+      const s = STAGES[current];
+      const badge = document.getElementById("stageBadge");
+      badge.textContent = `ETAP ${current + 1} / ${STAGES.length} (${s.group === "serial" ? "Numer seryjny" : "PIN"})`;
+      badge.className = "badge" + (s.group === "pin" ? " pin" : "");
+
+      document.getElementById("questionText").textContent = s.q;
+      const input = document.getElementById("answerInput");
+      input.value = solved[current] ?? "";
+
+      document.getElementById("feedback").textContent = "";
+      document.getElementById("hintBox").textContent = "";
+
+      let doneCount = 0;
+      STAGES.forEach((_, i) => {
+        const slot = document.getElementById("slot-" + i);
+        const nav = document.getElementById("nav-" + i);
+        nav.classList.toggle("active", i === current);
+        if (solved[i] !== null) {
+          doneCount++;
+          slot.textContent = solved[i];
+          slot.classList.add("filled");
+          nav.classList.add("done");
+        } else {
+          slot.textContent = "•";
+          slot.classList.remove("filled");
+          nav.classList.remove("done");
+        }
+      });
+
+      const activeNav = document.getElementById("nav-" + current);
+      if (activeNav) activeNav.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+
+      const pct = Math.round((doneCount / STAGES.length) * 100);
+      document.getElementById("progressBar").style.width = pct + "%";
+      document.getElementById("progressText").textContent = `Rozwiązano: ${doneCount} / ${STAGES.length} (${pct}%)`;
+
+      const reward = document.getElementById("rewardBox");
+      if (doneCount === STAGES.length) {
+        document.getElementById("finalSerial").textContent = solved.slice(0, 19).join("");
+        document.getElementById("finalPin").textContent = solved.slice(19).join("");
+        reward.classList.add("show");
+        triggerCelebration();
+      } else {
+        reward.classList.remove("show");
+      }
+    }
+
+    function check() {
+      const val = document.getElementById("answerInput").value.trim();
+      const fb = document.getElementById("feedback");
+      if (val === STAGES[current].a) {
+        solved[current] = val;
+        saveProgress();
+        playTone("ok");
+        fb.className = "feedback ok";
+        fb.textContent = "Super! Cyfra zapisana.";
+        if (current < STAGES.length - 1) current++;
+        render();
+      } else {
+        playTone("err");
+        fb.className = "feedback err";
+        fb.textContent = "To jeszcze nie ta cyfra — spróbuj ponownie.";
+      }
+    }
+
+    document.getElementById("clearBtn").onclick = () => {
+      document.getElementById("answerInput").value = "";
+      document.getElementById("answerInput").focus();
+    };
+    document.getElementById("resetBtn").onclick = () => {
+      solved = new Array(STAGES.length).fill(null);
+      gratsTriggered = false;
+      saveProgress();
+      current = 0;
+      render();
+    };
+    document.getElementById("checkBtn").onclick = check;
+    document.getElementById("answerInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") check();
+    });
+    document.getElementById("hintBtn").onclick = () => {
+      document.getElementById("hintBox").textContent = STAGES[current].hint;
+    };
+    document.getElementById("prevBtn").onclick = () => {
+      if (current > 0) { current--; render(); }
+    };
+    document.getElementById("nextBtn").onclick = () => {
+      if (current < STAGES.length - 1) { current++; render(); }
+    };
+
+    const canvas = document.getElementById("snowCanvas");
+    const ctx = canvas.getContext("2d");
+    let flakes = [];
+    function resizeSnow() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      if (!flakes.length) {
+        flakes = Array.from({ length: 65 }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: 1.1 + Math.random() * 2.4,
+          v: 0.55 + Math.random() * 1.25,
+          drift: (Math.random() - 0.5) * 0.55
+        }));
+      }
+    }
+    function tickSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
+      for (const f of flakes) {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+        f.y += f.v;
+        f.x += f.drift;
+        if (f.y > canvas.height) { f.y = -5; f.x = Math.random() * canvas.width; }
+        if (f.x > canvas.width) f.x = 0;
+        if (f.x < 0) f.x = canvas.width;
+      }
+      requestAnimationFrame(tickSnow);
+    }
+    window.addEventListener("resize", resizeSnow);
+    resizeSnow();
+    tickSnow();
+
+    initSlots();
+    render();
+  </script>
+</body>
+</html>
